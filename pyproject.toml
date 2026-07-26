@@ -2,7 +2,10 @@
 name = "tearline"
 version = "0.1.0"
 description = "A classification-aware Markdown to LaTeX compiler with themes and plugins"
+
 readme = "README.md"
+license = "BSD-2-Clause"
+
 requires-python = ">=3.14"
 dependencies = [
     "mistletoe>=1.6.0",
