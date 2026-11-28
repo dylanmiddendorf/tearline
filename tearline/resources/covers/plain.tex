@@ -1,0 +1,53 @@
+% Copyright 2026 Dylan Middendorf
+% SPDX-License-Identifier: BSD-2-Clause
+
+\centering
+\sffamily
+\setlength{\parskip}{0pt}
+\linespread{1}\selectfont
+
+\newcommand*{\tl@ident@dot}{\space\textperiodcentered\space}
+\newcommand*{\tl@ident}{}
+
+\newcommand*{\tl@ident@add}[2]{%
+  \ifdefvoid{#1}{}{%
+    \ifdefempty{\tl@ident}{}{\appto\tl@ident{\tl@ident@dot}}%
+    \appto\tl@ident{#2}}}
+
+\newcommand*{\tl@ident@build}{%
+  \renewcommand*{\tl@ident}{}%
+  \tl@ident@add{\tl@version}{Rev.~\tl@version}%
+  \tl@ident@add{\@date}{\@date}}
+
+\newcommand*{\tl@plain@identline}{\begingroup\tl@ident@build\tl@ident\endgroup}
+\newcommand*{\tl@plain@ifnoident}{\tl@ident@build\ifdefempty{\tl@ident}}
+
+\AddToShipoutPictureFG*{\AtPageLowerLeft{%
+  \setlength{\unitlength}{1bp}%
+  \put(54,95.4){\raisebox{\depth}{\parbox{504bp}{\tl@coverfoot}}}}}
+
+\ifdefined\tl@plain@column\else\newbox\tl@plain@column\fi
+\global\setbox\tl@plain@column\vtop{%
+  \hsize=432pt \centering \lineskiplimit=-\maxdimen
+  {\fontsize{34.5pt}{41.4pt}\selectfont\leavevmode\color{ink}\@title\par}%
+  \ifdefempty{\tl@program}{}{%
+    \vspace{22.25pt}%
+    {\bfseries\fontsize{9.75pt}{11.7pt}\selectfont\leavevmode\color{ink}%
+     \addfontfeature{LetterSpace=9.5}\MakeUppercase{\tl@program}\par}}%
+  \tl@plain@ifnoident{}{%
+    \vspace{23.5pt}%
+    {\fontsize{8.25pt}{12.4pt}\selectfont\leavevmode\color{ink}%
+     \tl@plain@identline\par}}}
+
+\AddToShipoutPictureFG*{\AtPageUpperLeft{%
+  \setlength{\unitlength}{1bp}%
+  \ifdefempty{\tl@programlogo}{}{%
+    \put(0,-321){\makebox[\paperwidth]{\tl@covermark}}}%
+  \put(0,-383.5){\makebox[\paperwidth]{\copy\tl@plain@column}}}}
+
+\tl@coverbanner
+\ifdefempty{\tl@documentnumber}{}{\vspace{22.8pt}\tl@covercontrol}
+
+\vspace*{\fill}
+
+\tl@coverbanner

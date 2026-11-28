@@ -1,12 +1,27 @@
 [project]
 name = "tearline"
-version = "0.1.0"
-description = "A classification-aware Markdown to LaTeX compiler with themes and plugins"
+version = "0.0.1"
+description = "A Markdown to LaTeX compiler for portion-marked documents"
 
 readme = "README.md"
 license = "BSD-2-Clause"
+license-files = ["LICENSE.txt"]
 
-requires-python = ">=3.14"
+requires-python = ">=3.13"
+
 dependencies = [
-    "mistletoe>=1.6.0",
+    "mistletoe==1.6.0",
+    "pyyaml>=6.0.3",
+    "typing-extensions>=4.16.0",
 ]
+
+[project.scripts]
+tearline = "tearline.__main__:main"
+
+[build-system]
+requires = ["uv_build>=0.11.32,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+module-name = "tearline"

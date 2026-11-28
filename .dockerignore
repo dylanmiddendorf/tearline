@@ -1,0 +1,28 @@
+# The image builds the package from source; nothing produced by a local build
+# belongs in it.
+.git
+.venv
+.pytest_cache
+.ruff_cache
+dist
+build
+*.egg-info
+__pycache__
+*.py[oc]
+
+# The fonts are downloaded and checksummed by the image itself, from the
+# upstream releases tearline.cls names.  A set vendored into a working tree
+# must not become the set in the image.
+tearline/resources/fonts
+
+# LaTeX build artifacts, which the resource directory collects when an engine
+# runs there without -output-directory.
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+
+# Editor settings
+.vscode

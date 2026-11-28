@@ -1,0 +1,26 @@
+classification: TOP SECRET//SI-G//ORCON/NOFORN/PROPIN
+
+sources:
+  - overview.md
+  - installation.md
+  - usage.md
+
+cover:
+  title: User Guide
+  program: Silent Return
+  version: Rev. 1
+  date: 2026-09-15
+  document_number: VS-SR-1234
+  company_logo: logos/vertex-solutions
+
+  classification_authority:
+    classified_by: John Doe, Lead Engineer, DON/ECPO
+    derived_from: FOP-SCG-001 Rev. 2, DON/PEO EIS, 20260801
+    declassify_on: 20510801
+  cui_designation_indicator:
+    controlled_by:
+      - DEPARTMENT OF THE NAVY
+      - Expeditionary Computing Program Office
+    category: CTI
+    distribution_control: D; Software Documentation; 20260801
+    poc: security@example.com
