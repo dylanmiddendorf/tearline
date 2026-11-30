@@ -34,6 +34,7 @@ class Cover:
     title: str
     program: str | None = None
     document_number: str | None = None
+    #: Printed verbatim (e.g. "Rev. A", "Version 2.0"); conventions vary too much to format.
     version: str | None = None
     date: datetime.date = field(default_factory=datetime.date.today)
     #: Logo paths, relative to wherever the report's search paths point.
