@@ -15,13 +15,13 @@ cover:
   company_logo: logos/vertex-solutions
 
   classification_authority:
-    classified_by: John Doe, Lead Engineer, DON/ECPO
-    derived_from: FOP-SCG-001 Rev. 2, DON/PEO EIS, 20260801
+    classified_by: John Doe, Sample Title, EXAMPLE AGENCY
+    derived_from: SAMPLE-SCG-000, Sample Program Office, 20990101
     declassify_on: 20510801
   cui_designation_indicator:
     controlled_by:
       - DEPARTMENT OF THE NAVY
-      - Expeditionary Computing Program Office
+      - Sample Program Office
     category: CTI
-    distribution_control: D; Software Documentation; 20260801
+    distribution_control: X; Sample Purpose Only; 20990101
     poc: security@example.com
