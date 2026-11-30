@@ -21,6 +21,7 @@
 \RequirePackage{graphicx}
 \RequirePackage{etoolbox}
 \RequirePackage{eso-pic}
+\RequirePackage{transparent}
 \RequirePackage{titlesec}
 \RequirePackage{titletoc}
 \RequirePackage{enumitem}
@@ -99,6 +100,7 @@
 \tl@field{version}{version}
 \tl@field{companylogo}{companylogo}
 \tl@field{programlogo}{programlogo}
+\tl@field{watermark}{watermark}
 
 \tl@block{cab}{cab}
 \tl@blockfield{cab}{classified-by}{classifiedby}
@@ -165,6 +167,16 @@
     {\markingfont\fontsize{13.5pt}{16.2pt}\selectfont\color{marking}\tl@classification}%
   }%
 }
+
+% Diagonal across every page, cover included. Foreground so code and callout
+% fills cannot hide it; translucent so the text under it stays legible.
+\newcommand{\tl@watermarkbox}{%
+  \makebox(0,0){\rotatebox{52}{\resizebox{7in}{!}{%
+    \markingfont\fontsize{110pt}{110pt}\selectfont
+    \transparent{0.12}\color{marking}\tl@watermark}}}}
+
+\AddToShipoutPictureFG{%
+  \ifdefempty{\tl@watermark}{}{\AtPageCenter{\tl@watermarkbox}}}
 
 \newcommand{\tl@folio}{%
   {\normalfont\normalsize\color{ink}\thepage}}
