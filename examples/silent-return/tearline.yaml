@@ -1,4 +1,5 @@
 classification: TOP SECRET//SI-G//ORCON/NOFORN/PROPIN
+watermark: SAMPLE
 
 sources:
   - overview.md
