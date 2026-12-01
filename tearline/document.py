@@ -20,7 +20,7 @@ from mistletoe.utils import traverse
 from tearline import latex
 from tearline.diagnostics import Diagnostic, DiagnosticID, errors
 from tearline.errors import ContractError, PortionMarkError
-from tearline.markdown import footnotes, portion_marks
+from tearline.markdown import footnotes, images, portion_marks
 
 
 class TearlineDocument(Document):
@@ -38,6 +38,9 @@ class TearlineDocument(Document):
         self.portion_marks = tuple(found)
         diagnostics = [_portion_diagnostic(problem, name) for problem in problems]
         diagnostics.extend(_check_headings(self, name))
+        diagnostics.extend(
+            _image_diagnostic(problem, name) for problem in images.check(self)
+        )
 
         self.footnote_definitions, problems = footnotes.resolve(self)
         diagnostics.extend(_footnote_diagnostic(problem, name) for problem in problems)
@@ -109,7 +112,7 @@ def _portion_diagnostic(
             )
         case _:
             raise ContractError(f"unknown portion problem: {problem!r}")
-    return Diagnostic(problem.line, code, message, source_name)
+    return Diagnostic(code=code, line=problem.line, message=message, filename=source_name)
 
 
 # -- headings ----------------------------------------------------------------
@@ -130,6 +133,19 @@ def _check_headings(document: Document, source_name: str) -> list[Diagnostic]:
         )
         if heading.level not in latex.HEADING_COMMANDS
     ]
+
+
+# -- images ------------------------------------------------------------------
+
+
+def _image_diagnostic(problem: images.Problem, source_name: str) -> Diagnostic:
+    return Diagnostic(
+        code=DiagnosticID.INLINE_IMAGE,
+        line=problem.line,
+        message=f"image {problem.image.src!r} must stand alone on its own line, "
+        "with nothing before it but a portion mark and nothing after it",
+        filename=source_name,
+    )
 
 
 # -- footnotes ---------------------------------------------------------------
@@ -163,4 +179,4 @@ def _footnote_diagnostic(
         case _:
             assert_never(problem)
 
-    return Diagnostic(problem.line, code, message, source_name)
+    return Diagnostic(code=code, line=problem.line, message=message, filename=source_name)
