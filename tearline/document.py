@@ -109,7 +109,7 @@ def _portion_diagnostic(
             )
         case _:
             raise ContractError(f"unknown portion problem: {problem!r}")
-    return Diagnostic(problem.line, code, message, source_name)
+    return Diagnostic(code=code, line=problem.line, message=message, filename=source_name)
 
 
 # -- headings ----------------------------------------------------------------
@@ -163,4 +163,4 @@ def _footnote_diagnostic(
         case _:
             assert_never(problem)
 
-    return Diagnostic(problem.line, code, message, source_name)
+    return Diagnostic(code=code, line=problem.line, message=message, filename=source_name)
