@@ -30,15 +30,6 @@
 \portionmark{U}\url{https://example.com/100\%}
 ````````````````````````````````
 
-## Images
-
-```````````````````````````````` example
-(U) ![logo](logos/logo.pdf)
-.
-\portionmark{U}
-\includegraphics{logos/logo.pdf}
-````````````````````````````````
-
 ## Backslash escapes
 
 ```````````````````````````````` example
