@@ -18,6 +18,7 @@ class LaTeXRenderer(BaseRenderer):
         self.render_map.update(
             TearlineDocument=self.render_document,
             FootnoteReference=self.render_footnote_reference,
+            Math=self.render_math,
         )
 
         self._notes: Mapping[int, FootnoteDefinition] = {}
@@ -73,6 +74,12 @@ class LaTeXRenderer(BaseRenderer):
             self._deferred_footnotes.append(text)
             return f"\\footnotemark{{}}{save}"
         return f"\\footnote{{{text}}}{save}"
+
+    @staticmethod
+    def render_math(token) -> str:
+        if token.display:
+            return f"\\[\n{token.content}\n\\]"
+        return f"\\({token.content}\\)"
 
     def render_strong(self, token) -> str:
         return f"\\textbf{{{self.render_inner(token)}}}"
