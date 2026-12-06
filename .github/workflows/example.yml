@@ -1,0 +1,65 @@
+name: example
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: docker/setup-buildx-action@v3
+
+      # TeX Live is the slow layer; the GHA cache keeps it across runs.
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: tearline:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Compile the example
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" tearline:ci \
+              -c examples/silent-return/tearline.yaml -o report.pdf
+          test -s report.pdf
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report
+          path: report.pdf
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-example
+      cancel-in-progress: true
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: example
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: report
+
+      - name: Publish to the rolling release
+        run: |
+          notes="Example PDF built from ${GITHUB_SHA}."
+          gh release create "$TAG" --prerelease --target "$GITHUB_SHA" \
+              --title "Example PDF" --notes "$notes"
+          gh release upload "$TAG" report.pdf --clobber
