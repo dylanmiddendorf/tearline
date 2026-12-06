@@ -2,6 +2,9 @@
 
 A Markdown to LaTeX compiler for portion-marked documents.
 
+See the [example PDF](https://github.com/dylanmiddendorf/tearline/releases/download/example/report.pdf),
+compiled from [`examples/silent-return`](examples/silent-return).
+
 ## Quick start
 
 ```sh
