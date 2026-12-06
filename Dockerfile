@@ -29,26 +29,58 @@ ADD --checksum=sha256:7c940e28a5388e9bba866cf0e408edda45fe0899ba98665b8f6ab31dc5
     https://raw.githubusercontent.com/adobe-fonts/source-code-pro/2.042R-u%2F1.062R-i%2F1.026R-vf/LICENSE.md \
     /out/source-code-pro/OFL.txt
 
+# --- TeX Live ----------------------------------------------------------------
+FROM python:3.14-slim AS texlive
+
+ARG TL_REPO=https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/tlnet-final
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends perl wget ca-certificates xz-utils gpg \
+ && rm -rf /var/lib/apt/lists/*
+
+ADD --checksum=sha256:311df9f1477fd90c520159d1feddc2d6270f010d8349d1f6bdb9461a93b48a5c \
+    ${TL_REPO}/install-tl-unx.tar.gz \
+    /tmp/install-tl-unx.tar.gz
+
+RUN <<'SHELL'
+set -eu
+
+mkdir /tmp/install-tl
+tar -xzf /tmp/install-tl-unx.tar.gz -C /tmp/install-tl --strip-components=1
+
+cat > /tmp/texlive.profile <<'PROFILE'
+selected_scheme scheme-infraonly
+TEXDIR /opt/texlive
+TEXMFLOCAL /opt/texlive/texmf-local
+TEXMFSYSCONFIG /opt/texlive/texmf-config
+TEXMFSYSVAR /opt/texlive/texmf-var
+option_doc 0
+option_src 0
+PROFILE
+
+/tmp/install-tl/install-tl --profile=/tmp/texlive.profile --repository="$TL_REPO"
+ln -s "$(find /opt/texlive/bin -mindepth 1 -maxdepth 1 -type d)" /opt/texlive/bin/current
+export PATH=/opt/texlive/bin/current:$PATH
+
+#   latex-bin, luatex, luaotfload     lualatex and its format
+#   lm, lm-math                       Latin Modern, latinmodern-math.otf
+#   l3kernel, l3packages, l3backend   expl3, its packages, and its drivers
+#   everything else                   what tearline.cls loads, and their deps
+tlmgr install \
+  latex-bin luatex luaotfload lualibs luatexbase \
+  lm lm-math \
+  l3kernel l3packages l3backend \
+  geometry fontspec unicode-math amsmath xcolor colortbl tools booktabs \
+  graphics graphics-def etoolbox eso-pic transparent titlesec enumitem \
+  fancyhdr fvextra fancyvrb upquote lineno tcolorbox pgf tikzfill \
+  microtype ulem hyperref url lualatex-math pdfcol epstopdf-pkg
+SHELL
+
 # --- Runtime -----------------------------------------------------------------
 FROM python:3.14-slim AS runtime
 
-#   latex-base         geometry, graphicx, fancyhdr, hyperref
-#   latex-recommended  fontspec, unicode-math, eso-pic, booktabs, microtype
-#   latex-extra        tcolorbox, fvextra, titlesec, titletoc, enumitem
-#   pictures           tikz (required by tcolorbox)
-#   plain-generic      ulem
-#   luatex             lualatex
-#   fonts-lmodern      latinmodern-math.otf
-RUN apt-get update \
- && apt-get install -y --no-install-recommends \
-      texlive-latex-base \
-      texlive-latex-recommended \
-      texlive-latex-extra \
-      texlive-luatex \
-      texlive-pictures \
-      texlive-plain-generic \
-      fonts-lmodern \
- && rm -rf /var/lib/apt/lists/*
+COPY --from=texlive /opt/texlive /opt/texlive
+ENV PATH=/opt/texlive/bin/current:$PATH
 
 COPY --from=fonts /out /src/tearline/resources/fonts
 
