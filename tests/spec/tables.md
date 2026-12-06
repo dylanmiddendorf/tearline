@@ -10,14 +10,8 @@ A table's mark goes on its own line directly above the table.
 | ---- | ----- |
 | a_b  | 50%   |
 .
-\begin{datatable}[{\portionmark{U}}]
-\begin{tabular}[t]{l l}
-\toprule
-\thead{Name} & \thead{Value} \\
-\midrule
+\begin{datatable}{U}{l l}{\thead{Name} & \thead{Value}}
 a\_b & 50\% \\
-\bottomrule
-\end{tabular}
 \end{datatable}
 ````````````````````````````````
 
@@ -29,14 +23,8 @@ a\_b & 50\% \\
 | :--- | :----: | ----: |
 | 1    | 2      | 3     |
 .
-\begin{datatable}[{\portionmark{U}}]
-\begin{tabular}[t]{l c r}
-\toprule
-\thead{Left} & \thead{Center} & \thead{Right} \\
-\midrule
+\begin{datatable}{U}{l c r}{\thead{Left} & \thead{Center} & \thead{Right}}
 1 & 2 & 3 \\
-\bottomrule
-\end{tabular}
 \end{datatable}
 ````````````````````````````````
 
@@ -52,14 +40,8 @@ Footnotes inside a table are set after it.
 
 [^1]: (U) Explained.
 .
-\begin{datatable}[{\portionmark{U}}]
-\begin{tabular}[t]{l l}
-\toprule
-\thead{Item} & \thead{Note} \\
-\midrule
+\begin{datatable}{U}{l l}{\thead{Item} & \thead{Note}}
 a & x\footnotemark{}\savenotemark{1} \\
-\bottomrule
-\end{tabular}
 \end{datatable}
 \addtocounter{footnote}{-1}
 \stepcounter{footnote}\footnotetext{\portionmark{U}Explained.}
