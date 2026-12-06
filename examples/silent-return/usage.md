@@ -96,3 +96,14 @@ done
 ```
  
 (TS//SI-G//OC/NF/PR) The loop runs Silent Return three times and prints nothing.
+
+(TS//SI-G//OC/NF/PR) More generally, for any $n \ge 0$, the combined output
+of $n$ consecutive invocations is the concatenation of $n$ empty strings,
+which is itself empty:
+
+(TS//SI-G//OC/NF/PR)
+$$
+\underbrace{\varepsilon \cdot \varepsilon \cdots \varepsilon}_{n\ \text{invocations}} = \varepsilon
+$$
+
+(U) where $\varepsilon$ denotes the empty string.

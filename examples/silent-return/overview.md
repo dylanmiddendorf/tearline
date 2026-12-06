@@ -15,6 +15,11 @@ contract**. Silent Return:
   error (`stderr`), not even a newline.
 * (TS//SI-G//OC/NF/PR) Exits with status `0`[^1].
 
+(TS//SI-G//OC/NF/PR) The following diagram shows the flow of data through
+Silent Return.
+
+(TS//SI-G//OC/NF/PR) ![Silent Return data flow](figures/data-flow.pdf)
+
 > (TS//SI-G//OC/NF/PR) Silence is part of the interface. Silent Return prints no
 > confirmation message; callers determine success from the exit status alone.
 
