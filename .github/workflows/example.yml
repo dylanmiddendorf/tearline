@@ -60,6 +60,12 @@ jobs:
       - name: Publish to the rolling release
         run: |
           notes="Example PDF built from ${GITHUB_SHA}."
-          gh release create "$TAG" --prerelease --target "$GITHUB_SHA" \
-              --title "Example PDF" --notes "$notes"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh api -X PATCH "repos/$GH_REPO/git/refs/tags/$TAG" \
+                -f sha="$GITHUB_SHA" -F force=true >/dev/null
+            gh release edit "$TAG" --notes "$notes"
+          else
+            gh release create "$TAG" --prerelease --target "$GITHUB_SHA" \
+                --title "Example PDF" --notes "$notes"
+          fi
           gh release upload "$TAG" report.pdf --clobber
