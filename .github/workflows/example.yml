@@ -38,3 +38,28 @@ jobs:
           name: report
           path: report.pdf
           if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-example
+      cancel-in-progress: true
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: example
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: report
+
+      - name: Publish to the rolling release
+        run: |
+          notes="Example PDF built from ${GITHUB_SHA}."
+          gh release create "$TAG" --prerelease --target "$GITHUB_SHA" \
+              --title "Example PDF" --notes "$notes"
+          gh release upload "$TAG" report.pdf --clobber
