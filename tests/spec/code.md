@@ -20,7 +20,7 @@ x = {"a": 1}  # 100%
 print("hi")
 ```
 .
-\begin{code}{S//NF}
+\begin{code}[Python]{S//NF}
 print("hi")
 \end{code}
 ````````````````````````````````
@@ -32,6 +32,30 @@ tilde fence
 .
 \begin{code}{U}
 tilde fence
+\end{code}
+````````````````````````````````
+
+The language is the info string's first word, or its first class in
+attribute braces, with its first letter capitalized. It is printed above
+the code; a fence that names none prints "None".
+
+```````````````````````````````` example
+```{.sh classification="(U)"}
+ls
+```
+.
+\begin{code}[Sh]{U}
+ls
+\end{code}
+````````````````````````````````
+
+```````````````````````````````` example
+```{classification="(U)"}
+ls
+```
+.
+\begin{code}{U}
+ls
 \end{code}
 ````````````````````````````````
 

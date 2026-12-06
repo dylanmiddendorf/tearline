@@ -315,7 +315,7 @@ Inline math has no such rule.
 echo $x$
 ```
 .
-\begin{code}{U}
+\begin{code}[Sh]{U}
 echo $x$
 \end{code}
 ````````````````````````````````

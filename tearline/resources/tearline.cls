@@ -390,20 +390,27 @@
 
 % ---- Code -------------------------------------------------------------------
 \newtcolorbox{tl@codeframe}[1]{
-  enhanced, breakable, sharp corners = downhill,
-  colback = mist, colframe = mist, boxrule = 0pt, arc = 2pt,
-  left = 9pt, right = 9pt, top = 7pt, bottom = 7pt,
+  enhanced, breakable,
+  colback = mist, colframe = mist, boxrule = 0pt, arc = 6pt,
+  left = 12pt, right = 12pt, top = 9pt, bottom = 9pt,
   beforeafter skip balanced = 8pt,  % plain after skip overlaps the next footnote
   tl@portion = {#1},
 }
 
 \DefineVerbatimEnvironment{tl@verb}{Verbatim}
-  {fontsize = \small, breaklines, breakanywhere}
+  {fontsize = \small, breaklines, breakanywhere, vspace = 0pt}
 
-% #1: portion mark. Mandatory: an optional one would take a first line
+% The fence's language, above the code, on the first piece only.
+% The paragraph skip is zeroed so the gap is only the one below.
+\newcommand{\tl@codelabel}[1]{%
+  \setlength{\parskip}{0pt}%
+  {\sffamily\small\color{stone}#1\par}\vspace{3pt}}
+
+% #1: language, printed above the code; "None" when the fence names none.
+% #2: portion mark. Mandatory: an optional one would take a first line
 % of code that starts with "[".
-\newenvironment{code}[1]
-  {\VerbatimEnvironment\begin{tl@codeframe}{#1}\begin{tl@verb}}
+\newenvironment{code}[2][None]
+  {\VerbatimEnvironment\begin{tl@codeframe}{#2}\tl@codelabel{#1}\begin{tl@verb}}
   {\end{tl@verb}\end{tl@codeframe}}
 
 % ---- Callouts ---------------------------------------------------------------

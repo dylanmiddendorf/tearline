@@ -142,8 +142,12 @@ class LaTeXRenderer(BaseRenderer):
 
     def render_block_code(self, token) -> str:
         mark = self.render_block_mark(token)
+        language = _code_language(getattr(token, "info_string", None) or "")
+        # First letter only: str.capitalize would turn "JSON" into "Json".
+        language = language[:1].upper() + language[1:]
+        label = f"[{latex.escape(language)}]" if language else ""
         content = token.children[0].content if token.children else ""
-        return f"\n\\begin{{code}}{mark}\n{content}\\end{{code}}\n"
+        return f"\n\\begin{{code}}{label}{mark}\n{content}\\end{{code}}\n"
 
     def render_list(self, token) -> str:
         environment = "enumerate" if token.start is not None else "itemize"
@@ -198,6 +202,18 @@ class LaTeXRenderer(BaseRenderer):
     @staticmethod
     def render_thematic_break(token) -> str:
         return "\n{\\color{hairline}\\hrulefill}\n"
+
+
+def _code_language(info_string: str) -> str:
+    """A fence's language: its first word (``python ...``), or its first
+    class in attribute braces (``{.sh ...}``); empty when it names none."""
+    if info_string.startswith("{"):
+        attributes = info_string.strip("{} ").split()
+        return next(
+            (a[1:] for a in attributes if a.startswith(".") and len(a) > 1), ""
+        )
+    first = info_string.split(maxsplit=1)[0] if info_string.strip() else ""
+    return "" if "=" in first else first
 
 
 def _standalone_block(paragraph):
