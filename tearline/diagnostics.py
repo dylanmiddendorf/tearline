@@ -25,6 +25,7 @@ class DiagnosticID(Enum):
     DUPLICATE_FOOTNOTE = ("TL006", Severity.ERROR)
     NESTED_FOOTNOTE = ("TL007", Severity.ERROR)
     INLINE_IMAGE = ("TL008", Severity.ERROR)
+    INLINE_DISPLAY_MATH = ("TL009", Severity.ERROR)
 
     def __init__(self, code: str, severity: Severity) -> None:
         self.code = code

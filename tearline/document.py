@@ -20,7 +20,7 @@ from mistletoe.utils import traverse
 from tearline import latex
 from tearline.diagnostics import Diagnostic, DiagnosticID, errors
 from tearline.errors import ContractError, PortionMarkError
-from tearline.markdown import footnotes, images, portion_marks
+from tearline.markdown import footnotes, images, math, portion_marks
 
 
 class TearlineDocument(Document):
@@ -30,7 +30,7 @@ class TearlineDocument(Document):
         *,
         name: str = "<string>",
     ) -> None:
-        with footnotes.enabled():
+        with footnotes.enabled(), math.enabled():
             super().__init__(text)
         self.name = name
 
@@ -40,6 +40,9 @@ class TearlineDocument(Document):
         diagnostics.extend(_check_headings(self, name))
         diagnostics.extend(
             _image_diagnostic(problem, name) for problem in images.check(self)
+        )
+        diagnostics.extend(
+            _math_diagnostic(problem, name) for problem in math.check(self)
         )
 
         self.footnote_definitions, problems = footnotes.resolve(self)
@@ -143,6 +146,19 @@ def _image_diagnostic(problem: images.Problem, source_name: str) -> Diagnostic:
         code=DiagnosticID.INLINE_IMAGE,
         line=problem.line,
         message=f"image {problem.image.src!r} must stand alone on its own line, "
+        "with nothing before it but a portion mark and nothing after it",
+        filename=source_name,
+    )
+
+
+# -- math --------------------------------------------------------------------
+
+
+def _math_diagnostic(problem: math.Problem, source_name: str) -> Diagnostic:
+    return Diagnostic(
+        code=DiagnosticID.INLINE_DISPLAY_MATH,
+        line=problem.line,
+        message="display math ($$...$$) must stand alone on its own lines, "
         "with nothing before it but a portion mark and nothing after it",
         filename=source_name,
     )
