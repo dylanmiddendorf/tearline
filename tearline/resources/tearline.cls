@@ -162,12 +162,20 @@
 \DeclareRobustCommand{\portionmark}[1]{%
   \leavevmode\tl@mark{#1}\hspace{0.3em}\ignorespaces}
 
-% A block's mark sits outside it, above its top-left corner, as part of the
-% block's own box so a page break cannot part them. Set at body size whatever
+% A block's mark sits outside it twice: above its top-left corner and below
+% its bottom-right one, on every page the block runs onto. Each is part of the
+% block's own box, so a page break cannot part them. Set at body size whatever
 % the block's own size, so every block mark matches.
 \newcommand{\tl@blockmark}[1]{\hbox{\normalfont\normalsize\tl@mark{#1}}}
-\newlength{\tl@blockmarkskip}  % baseline of the mark to the top of the block
-\setlength{\tl@blockmarkskip}{5pt}
+\newlength{\tl@blockmarkskip}  % top mark's baseline to the block's top edge;
+\setlength{\tl@blockmarkskip}{5pt}  % block's bottom edge to bottom mark's top
+
+% Height and depth of a block mark: the parentheses, which every mark has.
+\newlength{\tl@blockmarkht}
+\newlength{\tl@blockmarkdp}
+\AtBeginDocument{%
+  \sbox\z@{\tl@blockmark{X}}%
+  \setlength{\tl@blockmarkht}{\ht\z@}\setlength{\tl@blockmarkdp}{\dp\z@}}
 
 \pdfstringdefDisableCommands{\def\portionmark#1{(#1) }}
 
@@ -282,15 +290,21 @@
 \setlist[description]{font = {\sffamily\bfseries\color{ink}}}
 
 % ---- Blocks -----------------------------------------------------------------
-% tl@portion={<mark>} puts a block's mark above its top-left corner, in the
-% space the box reserves above itself. Needs a skin that draws overlays.
+% tl@portion={<mark>} puts a block's mark above its top-left corner and
+% below its bottom-right one, in space the box reserves outside its frame.
+% A breakable box does so on each of its pieces. Needs a skin that draws
+% overlays.
 \tcbset{
   tl@portion/.code = {\ifstrempty{#1}{}{\tcbset{tl@portion@mark={#1}}}},
   tl@portion@mark/.style = {
-    enlarge top initially by = \dimexpr\tl@blockmarkskip+\ht\strutbox\relax,
-    overlay unbroken and first app = {%
+    enlarge top by = \dimexpr\tl@blockmarkskip+\ht\strutbox\relax,
+    enlarge bottom by =
+      \dimexpr\tl@blockmarkskip+\tl@blockmarkht+\tl@blockmarkdp\relax,
+    overlay app = {%
       \node[anchor = base west, inner sep = 0pt]
-        at ([yshift = \tl@blockmarkskip]frame.north west) {\tl@blockmark{#1}};},
+        at ([yshift = \tl@blockmarkskip]frame.north west) {\tl@blockmark{#1}};
+      \node[anchor = north east, inner sep = 0pt]
+        at ([yshift = -\tl@blockmarkskip]frame.south east) {\tl@blockmark{#1}};},
     lines before break = 2,
   },
 }
@@ -325,33 +339,54 @@
 % Body rows follow, each ending in \\.
 %
 % A longtable on the page, so a long table breaks across pages with its
-% header repeated. A longtable cannot be boxed, so in a box (a footnote, a
-% quotation) the table is a tabular, and does not break.
+% header repeated, and its marks with it: above the top rule and below the
+% bottom rule of every piece. A longtable cannot be boxed, so in a box (a
+% footnote, a quotation) the table is a tabular, and does not break.
 \newif\iftl@longtable
+\newsavebox{\tl@tablebox}
 \newenvironment{datatable}[3]
   {\par\addvspace{8pt}\setlength{\parskip}{0pt}%
+   \def\tl@tablemarktext{#1}%
    \sffamily\fontsize{10pt}{13pt}\selectfont
    \ifinner\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
      {\tl@longtablefalse
-      \centering\begin{tabular}[t]{#2}\tl@tablemark{#1}\toprule#3\\\midrule}
+      \centering\begin{lrbox}{\tl@tablebox}%
+      \begin{tabular}[t]{#2}\tl@tablemark{#1}\toprule#3\\\midrule}
      {\tl@longtabletrue
       \setlength{\LTpre}{0pt}\setlength{\LTpost}{0pt}%
       \begin{longtable}{#2}
         \tl@tablemark{#1}\toprule#3\\\midrule\endfirsthead
-        \toprule#3\\\midrule\endhead}}
-  {\bottomrule
-   \iftl@longtable\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+        \tl@tablemark{#1}\toprule#3\\\midrule\endhead
+        \bottomrule\tl@tablefootmark{#1}\endfoot
+        \bottomrule\tl@tablefootmark{#1}\endlastfoot}}
+  {\iftl@longtable\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
      {\end{longtable}}
-     {\end{tabular}}%
+     {\bottomrule\end{tabular}\end{lrbox}%
+      \leavevmode\vtop{\copy\tl@tablebox\tl@boxfootmark{\tl@tablemarktext}}}%
    \par\addvspace{2pt}}
 
-% The mark as a row above the top rule; \rlap keeps it from widening the
-% first column. In a longtable it is part of the first head, which longtable
-% keeps with the first body row; a tabular is one box.
+% The top mark as a row above the top rule; \rlap keeps it from widening the
+% first column. In a longtable it is part of each head, which longtable
+% keeps with the body row after it; a tabular is one box.
 \newcommand{\tl@tablemark}[1]{%
   \ifstrempty{#1}{}{%
     \multicolumn{1}{@{}l}{\rlap{\tl@blockmark{#1}}}%
     \\[\dimexpr\tl@blockmarkskip-\arraystretch\dp\strutbox\relax]}}
+
+% The bottom mark as a row below the bottom rule, across every column, its
+% top \tl@blockmarkskip below the rule. Part of each foot of a longtable.
+\newcommand{\tl@tablefootmark}[1]{%
+  \ifstrempty{#1}{}{%
+    \multicolumn{\LT@cols}{@{}r@{}}{%
+      \raisebox{\dimexpr\arraystretch\ht\strutbox
+                  -\tl@blockmarkskip-\tl@blockmarkht\relax}{\tl@blockmark{#1}}}%
+    \\}}
+
+% The bottom mark under a boxed tabular, flush with its right edge.
+\newcommand{\tl@boxfootmark}[1]{%
+  \ifstrempty{#1}{}{%
+    \nointerlineskip\kern\tl@blockmarkskip
+    \hbox to \wd\tl@tablebox{\hss\tl@blockmark{#1}}}}
 
 % ---- Code -------------------------------------------------------------------
 \newtcolorbox{tl@codeframe}[1]{
