@@ -6,10 +6,12 @@ from __future__ import annotations
 from collections.abc import Mapping
 
 from mistletoe.base_renderer import BaseRenderer
+from mistletoe.span_token import Image, LineBreak
 
 from tearline import latex
 from tearline.document import TearlineDocument
 from tearline.markdown.footnotes import FootnoteDefinition
+from tearline.markdown.math import Math
 
 
 class LaTeXRenderer(BaseRenderer):
@@ -46,6 +48,11 @@ class LaTeXRenderer(BaseRenderer):
             return ""
 
         return f"\\portionmark{{{latex.escape(portion_mark)}}}"
+
+    @staticmethod
+    def render_block_mark(token) -> str:
+        """A block's mark, as the argument its environment takes."""
+        return f"{{{latex.escape(getattr(token, 'portion_mark', None) or '')}}}"
 
     # -- span tokens ------------------------------------------------------
 
@@ -121,16 +128,22 @@ class LaTeXRenderer(BaseRenderer):
         return f"\n{command}{{{inner}}}\n"
 
     def render_paragraph(self, token) -> str:
+        if (block := _standalone_block(token)) is not None:
+            environment = "image" if isinstance(block, Image) else "portion"
+            return (
+                f"\n\\begin{{{environment}}}{self.render_block_mark(token)}\n"
+                f"{self.render(block).strip()}\n"
+                f"\\end{{{environment}}}\n"
+            )
         return f"\n{self.render_portion_mark(token)}{self.render_inner(token)}\n"
 
     def render_quote(self, token) -> str:
         return f"\\begin{{quote}}\n{self.render_inner(token)}\\end{{quote}}\n"
 
     def render_block_code(self, token) -> str:
-        mark = self.render_portion_mark(token)
+        mark = self.render_block_mark(token)
         content = token.children[0].content if token.children else ""
-        lead = f"\\noindent{mark}\\par\n" if mark else ""
-        return f"\n{lead}\\begin{{code}}\n{content}\\end{{code}}\n"
+        return f"\n\\begin{{code}}{mark}\n{content}\\end{{code}}\n"
 
     def render_list(self, token) -> str:
         environment = "enumerate" if token.start is not None else "itemize"
@@ -152,33 +165,29 @@ class LaTeXRenderer(BaseRenderer):
         try:
             header = ""
             if hasattr(token, "header"):
-                row = self.render_table_row(token.header, header=True)
-                header = f"{row}\\midrule\n"
+                header = self.render_table_cells(token.header, header=True)
             body = self.render_inner(token)
             texts = self._deferred_footnotes
         finally:
             self._deferred_footnotes = deferred
 
-        mark = self.render_portion_mark(token)
-        opening = f"\\begin{{datatable}}[{{{mark}}}]" if mark else "\\begin{datatable}"
+        mark = self.render_block_mark(token)
         return (
-            f"\n{opening}\n"
-            f"\\begin{{tabular}}[t]{{{_column_spec(token)}}}\n"
-            "\\toprule\n"
-            f"{header}{body}"
-            "\\bottomrule\n"
-            "\\end{tabular}\n"
+            f"\n\\begin{{datatable}}{mark}{{{_column_spec(token)}}}{{{header}}}\n"
+            f"{body}"
             "\\end{datatable}\n"
             f"{_footnote_texts(texts)}"
         )
 
-    def render_table_row(self, token, header: bool = False) -> str:
+    def render_table_row(self, token) -> str:
+        return self.render_table_cells(token) + " \\\\\n"
+
+    def render_table_cells(self, token, header: bool = False) -> str:
         was_header, self._in_table_header = self._in_table_header, header
         try:
-            cells = " & ".join(self.render(cell) for cell in token.children)
+            return " & ".join(self.render(cell) for cell in token.children)
         finally:
             self._in_table_header = was_header
-        return cells + " \\\\\n"
 
     def render_table_cell(self, token) -> str:
         inner = self.render_inner(token)
@@ -189,6 +198,22 @@ class LaTeXRenderer(BaseRenderer):
     @staticmethod
     def render_thematic_break(token) -> str:
         return "\n{\\color{hairline}\\hrulefill}\n"
+
+
+def _standalone_block(paragraph):
+    """The image or display math that is all of ``paragraph``, if one is.
+
+    The checks in :mod:`tearline.markdown.images` and
+    :mod:`tearline.markdown.math` turn away any other place for them.
+    """
+    match paragraph.children:
+        case [Image() as image]:
+            return image
+        case [Math(display=True) as math]:
+            return math
+        case [LineBreak(soft=True), Math(display=True) as math]:
+            return math  # its mark was on the line above
+    return None
 
 
 def _column_spec(token) -> str:

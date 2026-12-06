@@ -37,14 +37,8 @@ The LaTeX is passed through verbatim.
 | --- | --- |
 | $\alpha$ | $0.05$ |
 .
-\begin{datatable}[{\portionmark{U}}]
-\begin{tabular}[t]{l l}
-\toprule
-\thead{Term} & \thead{Value} \\
-\midrule
+\begin{datatable}{U}{l l}{\thead{Term} & \thead{Value}}
 \(\alpha\) & \(0.05\) \\
-\bottomrule
-\end{tabular}
 \end{datatable}
 ````````````````````````````````
 
@@ -67,9 +61,11 @@ The LaTeX is passed through verbatim.
 ```````````````````````````````` example
 (U) $$\int_0^1 x\,dx = \tfrac{1}{2}$$
 .
-\portionmark{U}\[
+\begin{portion}{U}
+\[
 \int_0^1 x\,dx = \tfrac{1}{2}
 \]
+\end{portion}
 ````````````````````````````````
 
 ```````````````````````````````` example
@@ -80,21 +76,25 @@ c &= d
 \end{aligned}
 $$
 .
-\portionmark{U}\[
+\begin{portion}{U}
+\[
 \begin{aligned}
 a &= b \\
 c &= d
 \end{aligned}
 \]
+\end{portion}
 ````````````````````````````````
 
 ```````````````````````````````` example
 - (U) $$x^2$$
 .
 \begin{itemize}
-\item \portionmark{U}\[
+\item \begin{portion}{U}
+\[
 x^2
 \]
+\end{portion}
 \end{itemize}
 ````````````````````````````````
 
@@ -103,9 +103,11 @@ x^2
 
 (U) See the note.[^n]
 .
-\portionmark{U}See the note.\footnote{\portionmark{U}\[
+\portionmark{U}See the note.\footnote{\begin{portion}{U}
+\[
 x^2
-\]}\savenotemark{1}
+\]
+\end{portion}}\savenotemark{1}
 ````````````````````````````````
 
 The portion mark may sit on its own line above.
@@ -114,10 +116,11 @@ The portion mark may sit on its own line above.
 (U)
 $$x$$
 .
-\portionmark{U}
+\begin{portion}{U}
 \[
 x
 \]
+\end{portion}
 ````````````````````````````````
 
 ```````````````````````````````` example
@@ -126,10 +129,11 @@ $$
 x
 $$
 .
-\portionmark{U}
+\begin{portion}{U}
 \[
 x
 \]
+\end{portion}
 ````````````````````````````````
 
 ```````````````````````````````` example
@@ -137,10 +141,11 @@ x
   $$x$$
 .
 \begin{itemize}
-\item \portionmark{U}
+\item \begin{portion}{U}
 \[
 x
 \]
+\end{portion}
 \end{itemize}
 ````````````````````````````````
 
@@ -310,8 +315,7 @@ Inline math has no such rule.
 echo $x$
 ```
 .
-\noindent\portionmark{U}\par
-\begin{code}
+\begin{code}{U}
 echo $x$
 \end{code}
 ````````````````````````````````

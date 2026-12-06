@@ -8,16 +8,18 @@ mark, and nothing after it.
 ```````````````````````````````` example
 (U) ![logo](logos/logo.pdf)
 .
-\portionmark{U}
+\begin{image}{U}
 \includegraphics{logos/logo.pdf}
+\end{image}
 ````````````````````````````````
 
 ```````````````````````````````` example
 - (U) ![logo](logos/logo.pdf)
 .
 \begin{itemize}
-\item \portionmark{U}
+\item \begin{image}{U}
 \includegraphics{logos/logo.pdf}
+\end{image}
 \end{itemize}
 ````````````````````````````````
 

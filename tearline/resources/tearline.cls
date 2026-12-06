@@ -18,6 +18,7 @@
 \RequirePackage[table]{xcolor}
 \RequirePackage{array}
 \RequirePackage{booktabs}
+\RequirePackage{longtable}
 \RequirePackage{graphicx}
 \RequirePackage{etoolbox}
 \RequirePackage{eso-pic}
@@ -154,11 +155,19 @@
 
 % ---- Portion marks ----------------------------------------------------------
 \newdimen\tl@marksize
-\DeclareRobustCommand{\portionmark}[1]{%
-  \leavevmode
+\newcommand{\tl@mark}[1]{%
   {\tl@marksize=\f@size pt \tl@marksize=0.86\tl@marksize
    \markingfont\fontsize{\tl@marksize}{\f@baselineskip}\selectfont
-   \color{slate}(#1)}\hspace{0.3em}\ignorespaces}
+   \color{slate}(#1)}}
+\DeclareRobustCommand{\portionmark}[1]{%
+  \leavevmode\tl@mark{#1}\hspace{0.3em}\ignorespaces}
+
+% A block's mark sits outside it, above its top-left corner, as part of the
+% block's own box so a page break cannot part them. Set at body size whatever
+% the block's own size, so every block mark matches.
+\newcommand{\tl@blockmark}[1]{\hbox{\normalfont\normalsize\tl@mark{#1}}}
+\newlength{\tl@blockmarkskip}  % baseline of the mark to the top of the block
+\setlength{\tl@blockmarkskip}{5pt}
 
 \pdfstringdefDisableCommands{\def\portionmark#1{(#1) }}
 
@@ -272,6 +281,33 @@
                       align = right, labelwidth = 16pt, labelsep = 8pt}
 \setlist[description]{font = {\sffamily\bfseries\color{ink}}}
 
+% ---- Blocks -----------------------------------------------------------------
+% tl@portion={<mark>} puts a block's mark above its top-left corner, in the
+% space the box reserves above itself. Needs a skin that draws overlays.
+\tcbset{
+  tl@portion/.code = {\ifstrempty{#1}{}{\tcbset{tl@portion@mark={#1}}}},
+  tl@portion@mark/.style = {
+    enlarge top initially by = \dimexpr\tl@blockmarkskip+\ht\strutbox\relax,
+    overlay unbroken and first app = {%
+      \node[anchor = base west, inner sep = 0pt]
+        at ([yshift = \tl@blockmarkskip]frame.north west) {\tl@blockmark{#1}};},
+    lines before break = 2,
+  },
+}
+
+% #1: portion mark. A block that is not a box of its own: display math.
+\newtcolorbox{portion}[1]{
+  blank, parbox = false, beforeafter skip balanced = 8pt,
+  tl@portion = {#1},
+}
+
+% #1: portion mark. An image, centred; the box is the image's width, so the
+% mark sits on the image's own corner, as a table's does.
+\newtcolorbox{image}[1]{
+  blank, hbox, center, beforeafter skip balanced = 8pt,
+  tl@portion = {#1},
+}
+
 % ---- Tables -----------------------------------------------------------------
 \setlength{\arrayrulewidth}{0.4pt}
 \renewcommand{\arraystretch}{1.25}
@@ -283,26 +319,56 @@
 
 \AtBeginEnvironment{table}{\sffamily\fontsize{10pt}{13pt}\selectfont}
 
-\newenvironment{datatable}[1][]
+% #1: portion mark
+% #2: column spec
+% #3: header row, without its \\
+% Body rows follow, each ending in \\.
+%
+% A longtable on the page, so a long table breaks across pages with its
+% header repeated. A longtable cannot be boxed, so in a box (a footnote, a
+% quotation) the table is a tabular, and does not break.
+\newif\iftl@longtable
+\newenvironment{datatable}[3]
   {\par\addvspace{8pt}\setlength{\parskip}{0pt}%
    \sffamily\fontsize{10pt}{13pt}\selectfont
-   \ifstrempty{#1}{}{{\noindent#1\par}\nobreak\nointerlineskip\vskip 4pt\relax}%
-   \centering}
-  {\par\addvspace{2pt}}
+   \ifinner\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+     {\tl@longtablefalse
+      \centering\begin{tabular}[t]{#2}\tl@tablemark{#1}\toprule#3\\\midrule}
+     {\tl@longtabletrue
+      \setlength{\LTpre}{0pt}\setlength{\LTpost}{0pt}%
+      \begin{longtable}{#2}
+        \tl@tablemark{#1}\toprule#3\\\midrule\endfirsthead
+        \toprule#3\\\midrule\endhead}}
+  {\bottomrule
+   \iftl@longtable\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+     {\end{longtable}}
+     {\end{tabular}}%
+   \par\addvspace{2pt}}
+
+% The mark as a row above the top rule; \rlap keeps it from widening the
+% first column. In a longtable it is part of the first head, which longtable
+% keeps with the first body row; a tabular is one box.
+\newcommand{\tl@tablemark}[1]{%
+  \ifstrempty{#1}{}{%
+    \multicolumn{1}{@{}l}{\rlap{\tl@blockmark{#1}}}%
+    \\[\dimexpr\tl@blockmarkskip-\arraystretch\dp\strutbox\relax]}}
 
 % ---- Code -------------------------------------------------------------------
-\newtcolorbox{tl@codeframe}{
+\newtcolorbox{tl@codeframe}[1]{
   enhanced, breakable, sharp corners = downhill,
   colback = mist, colframe = mist, boxrule = 0pt, arc = 2pt,
   left = 9pt, right = 9pt, top = 7pt, bottom = 7pt,
-  before skip = 8pt, after skip = 8pt,
+  beforeafter skip balanced = 8pt,  % plain after skip overlaps the next footnote
+  tl@portion = {#1},
 }
 
 \DefineVerbatimEnvironment{tl@verb}{Verbatim}
   {fontsize = \small, breaklines, breakanywhere}
 
-\newenvironment{code}
-  {\VerbatimEnvironment\begin{tl@codeframe}\begin{tl@verb}}
+% #1: portion mark. Mandatory: an optional one would take a first line
+% of code that starts with "[".
+\newenvironment{code}[1]
+  {\VerbatimEnvironment\begin{tl@codeframe}{#1}\begin{tl@verb}}
   {\end{tl@verb}\end{tl@codeframe}}
 
 % ---- Callouts ---------------------------------------------------------------
