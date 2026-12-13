@@ -22,8 +22,8 @@ from mistletoe.utils import traverse
 
 from tearline.marks import (
     INFO_STRING_MARK,
-    PORTION_MARK_PATTERN,
     MalformedMarkError,
+    MarkError,
     MissingMarkError,
     scan_mark,
 )
@@ -111,11 +111,23 @@ def _attach_table_marks(document: BlockToken) -> None:
             and above.line_number == table.line_number - 1
             and len(above.children) == 1
             and isinstance(above.children[0], RawText)
-            and PORTION_MARK_PATTERN.fullmatch(above.children[0].content)
+            and _is_bare_mark(above.children[0].content)
         ):
             continue
         table.portion_mark_line = above
         parent.children = siblings[: index - 1] + siblings[index:]
+
+
+def _is_bare_mark(text: str) -> bool:
+    """Whether ``text`` is a well-formed mark and nothing else.
+
+    Prose such as "(see below)" above a table stays a paragraph of its own.
+    """
+    try:
+        _mark, end = scan_mark(text)
+    except MarkError:
+        return False
+    return end == len(text)
 
 
 def _source_line(lines: Sequence[str], line_number: int) -> str:

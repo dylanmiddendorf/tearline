@@ -22,6 +22,10 @@ section empty::
     .
     TL004 1
     ````````````````````````````````
+
+An example runs as one document of a portion-marked report. The info string
+``example unmarked`` runs it in an unmarked report instead, where portions
+need no mark.
 """
 
 from __future__ import annotations
@@ -36,7 +40,7 @@ from tearline.document import TearlineDocument
 from tearline.renderer import LaTeXRenderer
 
 FENCE = "`" * 32
-_OPEN = re.compile(re.escape(FENCE) + r" *example")
+_OPEN = re.compile(re.escape(FENCE) + r" *example(?: +(unmarked))?")
 _HEADING = re.compile(r"#{1,6} +(.*?)")
 SEPARATOR = "."
 
@@ -49,6 +53,8 @@ class Example:
     input: str
     latex: str
     diagnostics: str
+    #: Whether the example runs as part of a portion-marked report.
+    marked: bool = True
 
     @property
     def expected(self) -> str:
@@ -78,7 +84,7 @@ def parse(path: Path) -> Iterator[Example]:
         line = lines[index]
         if found := _HEADING.fullmatch(line):
             heading = found.group(1)
-        if not _OPEN.fullmatch(line):
+        if not (opening := _OPEN.fullmatch(line)):
             index += 1
             continue
 
@@ -104,14 +110,16 @@ def parse(path: Path) -> Iterator[Example]:
             input="\n".join(body[:first]) + "\n",
             latex="\n".join(body[first + 1 : second]),
             diagnostics="\n".join(body[second + 1 :]),
+            marked=opening.group(1) is None,
         )
         index = close + 1
 
 
-def run(markdown: str) -> str:
+def run(markdown: str, *, marked: bool = True) -> str:
     """Compile ``markdown`` and format the result like an example's output."""
     document = TearlineDocument(markdown)
+    found = document.diagnostics_for(marked)
     # An error stops the compile, so nothing would be rendered.
-    latex = "" if errors(document.diagnostics) else LaTeXRenderer().render(document)
-    diagnostics = "\n".join(f"{d.code} {d.line}" for d in document.diagnostics)
+    latex = "" if errors(found) else LaTeXRenderer().render(document)
+    diagnostics = "\n".join(f"{d.code} {d.line}" for d in found)
     return format_expected(latex, diagnostics)
