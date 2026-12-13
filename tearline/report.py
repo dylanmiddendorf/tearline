@@ -26,7 +26,6 @@ class Report:
         *,
         classification: str | None = None,
         toc: bool = True,
-        watermark: str | None = None,
         search_paths: Sequence[str] = (),
     ) -> None:
         self.documents = tuple(documents)
@@ -48,7 +47,6 @@ class Report:
             raise ValueError("a portion-marked report needs a classification banner")
         self.classification = classification
         self.toc = toc
-        self.watermark = watermark
         self.search_paths = tuple(search_paths)
         self._diagnostics = tuple(
             diagnostic
@@ -87,7 +85,6 @@ class Report:
         return (
             f"\\documentclass{{{CLASS_NAME}}}\n"
             f"{_cover_definitions(self.cover, self.classification)}"
-            f"\\watermark{{{latex.escape(self.watermark or '')}}}\n"
             "\\begin{document}\n"
             "\\makecover\n"
             f"{makecontents}{self._body()}"

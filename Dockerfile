@@ -71,7 +71,7 @@ tlmgr install \
   lm lm-math \
   l3kernel l3packages l3backend \
   geometry fontspec unicode-math amsmath xcolor colortbl tools booktabs \
-  graphics graphics-def etoolbox eso-pic transparent titlesec enumitem \
+  graphics graphics-def etoolbox eso-pic titlesec enumitem \
   fancyhdr fvextra fancyvrb upquote lineno tcolorbox pgf tikzfill \
   microtype ulem hyperref url lualatex-math pdfcol epstopdf-pkg
 SHELL

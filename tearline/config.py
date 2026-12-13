@@ -88,7 +88,6 @@ class Config:
     classification: str | None
     sources: tuple[Source, ...]
     toc: bool = True
-    watermark: str | None = None
 
     @classmethod
     def from_mapping(cls, data: Any, *, path: str) -> Self:
@@ -101,7 +100,6 @@ class Config:
                     decoder.sequence("sources", _source), _directory(path)
                 ),
                 toc=decoder.scalar("toc", decode.boolean, True),
-                watermark=decoder.scalar("watermark", decode.text, None),
             )
 
     @classmethod
