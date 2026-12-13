@@ -24,7 +24,7 @@ class Report:
         documents: Iterable[TearlineDocument],
         cover: Cover,
         *,
-        classification: str,
+        classification: str | None = None,
         toc: bool = True,
         watermark: str | None = None,
         search_paths: Sequence[str] = (),
@@ -37,6 +37,15 @@ class Report:
                     f"{type(document).__name__}"
                 )
         self.cover = cover
+        #: Whether portions must carry marks: all of them or none. A CAB or
+        #: CDIB means the report is marked; so does any mark in any document.
+        self.is_marked = bool(
+            cover.cab
+            or cover.cui
+            or any(document.has_marks for document in self.documents)
+        )
+        if self.is_marked and not classification:
+            raise ValueError("a portion-marked report needs a classification banner")
         self.classification = classification
         self.toc = toc
         self.watermark = watermark
@@ -44,7 +53,7 @@ class Report:
         self._diagnostics = tuple(
             diagnostic
             for document in self.documents
-            for diagnostic in document.diagnostics
+            for diagnostic in document.diagnostics_for(self.is_marked)
         )
 
     # -- checking ---------------------------------------------------------
@@ -117,14 +126,14 @@ def _source_comment(document: TearlineDocument) -> str:
     return f"\n% ---- {name} {'-' * max(3, 68 - len(name))}\n"
 
 
-def _cover_definitions(cover: Cover, classification: str) -> str:
+def _cover_definitions(cover: Cover, classification: str | None) -> str:
     parts = [
         f"\\title{{{latex.escape(cover.title)}}}\n",
         f"\\program{{{latex.escape(cover.program or '')}}}\n",
         f"\\documentnumber{{{latex.escape(cover.document_number or '')}}}\n",
         f"\\version{{{latex.escape(cover.version or '')}}}\n",
         f"\\date{{{cover.date.strftime('%Y%m%d')}}}\n",
-        f"\\classification{{{latex.escape(classification)}}}\n",
+        f"\\classification{{{latex.escape(classification or '')}}}\n",
         f"\\companylogo{{{cover.company_logo or ''}}}\n",
         f"\\programlogo{{{cover.program_logo or ''}}}\n",
     ]
