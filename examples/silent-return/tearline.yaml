@@ -1,5 +1,4 @@
 classification: TEST
-watermark: SAMPLE
 
 sources:
   - overview.md

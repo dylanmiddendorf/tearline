@@ -53,7 +53,6 @@ def load_report(config: Config) -> Report:
         config.cover,
         classification=config.classification,
         toc=config.toc,
-        watermark=config.watermark,
         search_paths=[config.directory, *(os.path.dirname(path) for path in paths)],
     )
 
