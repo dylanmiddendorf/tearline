@@ -36,8 +36,16 @@ class TearlineDocument(Document):
 
         found, problems = portion_marks.extract(self, text.split("\n"))
         self.portion_marks = tuple(found)
-        diagnostics = [_portion_diagnostic(problem, name) for problem in problems]
-        diagnostics.extend(_check_headings(self, name))
+        #: Whether any portion carries a well-formed mark, sourced or not.
+        #: Prose such as "(see below)" is malformed, so it does not count.
+        self.has_marks = any(portion.mark is not None for portion in found) or any(
+            isinstance(problem, portion_marks.UnsourcedMark) for problem in problems
+        )
+        self._mark_diagnostics = tuple(
+            _portion_diagnostic(problem, name) for problem in problems
+        )
+
+        diagnostics = _check_headings(self, name)
         diagnostics.extend(
             _image_diagnostic(problem, name) for problem in images.check(self)
         )
@@ -48,8 +56,27 @@ class TearlineDocument(Document):
         self.footnote_definitions, problems = footnotes.resolve(self)
         diagnostics.extend(_footnote_diagnostic(problem, name) for problem in problems)
 
-        diagnostics.sort(key=lambda diagnostic: diagnostic.sort_key)
-        self.diagnostics = tuple(diagnostics)
+        self._other_diagnostics = tuple(diagnostics)
+
+    def diagnostics_for(self, marked: bool) -> tuple[Diagnostic, ...]:
+        """This document's diagnostics, in source order.
+
+        Args:
+            marked: Whether the report is portion-marked. If not, portions
+                need no mark, so the portion-mark diagnostics are left out.
+        """
+        found = self._other_diagnostics
+        if marked:
+            found += self._mark_diagnostics
+        return tuple(sorted(found, key=lambda diagnostic: diagnostic.sort_key))
+
+    @property
+    def diagnostics(self) -> tuple[Diagnostic, ...]:
+        """Diagnostics as if this document were the whole report.
+
+        It counts as marked if any of its portions carries a mark.
+        """
+        return self.diagnostics_for(self.has_marks)
 
     @property
     def is_valid(self) -> bool:

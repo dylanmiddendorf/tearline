@@ -84,7 +84,8 @@ def _cover(decoder: Decoder) -> Cover:
 class Config:
     path: str
     cover: Cover
-    classification: str
+    #: The banner, printed verbatim; required only if the report is marked.
+    classification: str | None
     sources: tuple[Source, ...]
     toc: bool = True
     watermark: str | None = None
@@ -95,7 +96,7 @@ class Config:
             return cls(
                 path=path,
                 cover=decoder.mapping("cover", _cover),
-                classification=decoder.scalar("classification", decode.banner),
+                classification=decoder.scalar("classification", decode.banner, None),
                 sources=_resolve(
                     decoder.sequence("sources", _source), _directory(path)
                 ),

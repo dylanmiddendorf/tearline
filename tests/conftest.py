@@ -34,7 +34,7 @@ class SpecItem(pytest.Item):
         self.example = example
 
     def runtest(self) -> None:
-        actual = specfile.run(self.example.input)
+        actual = specfile.run(self.example.input, marked=self.example.marked)
         expected = self.example.expected
         if actual != expected:
             raise SpecMismatch(expected, actual)

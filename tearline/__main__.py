@@ -48,14 +48,20 @@ def load_report(config: Config) -> Report:
     for path in paths:
         with open(path, "r", encoding="utf-8") as handle:
             documents.append(TearlineDocument(handle.read(), name=path))
-    return Report(
-        documents,
-        config.cover,
-        classification=config.classification,
-        toc=config.toc,
-        watermark=config.watermark,
-        search_paths=[config.directory, *(os.path.dirname(path) for path in paths)],
-    )
+    try:
+        return Report(
+            documents,
+            config.cover,
+            classification=config.classification,
+            toc=config.toc,
+            watermark=config.watermark,
+            search_paths=[
+                config.directory,
+                *(os.path.dirname(path) for path in paths),
+            ],
+        )
+    except ValueError as exc:
+        raise ConfigError(str(exc), key="classification") from None
 
 
 def build(config_path: str, output: str) -> bool:
